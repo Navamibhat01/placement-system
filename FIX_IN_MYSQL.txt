@@ -1,0 +1,144 @@
+================================================================================
+                    FIX DATABASE IN MYSQL WORKBENCH
+================================================================================
+
+YOU'RE GETTING ERROR 1046: "No database selected"
+
+SOLUTION - Follow these steps:
+
+================================================================================
+                            STEP-BY-STEP FIX
+================================================================================
+
+1. OPEN MYSQL WORKBENCH
+
+2. CLICK "File" → "Open SQL Script"
+
+3. NAVIGATE TO:
+   C:\Users\Administrator\OneDrive\Desktop\DBMS\placement-system\MANUAL_FIX.sql
+
+4. CLICK "Execute" (the lightning bolt icon) ⚡
+
+5. WAIT for all commands to run
+
+6. CHECK THE OUTPUT - should say:
+   ✓ "Database fixed!"
+   ✓ "All tables created and students have details!"
+
+7. DONE! Now restart servers.
+
+================================================================================
+                        ALTERNATIVE: COPY-PASTE
+================================================================================
+
+If opening file doesn't work, copy-paste this into MySQL Workbench:
+
+    USE DBMS;
+    
+    CREATE TABLE IF NOT EXISTS users (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      name VARCHAR(100),
+      email VARCHAR(100) UNIQUE NOT NULL,
+      password VARCHAR(255) NOT NULL,
+      role ENUM('student','admin') NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+    
+    CREATE TABLE IF NOT EXISTS student_details (
+      student_id INT PRIMARY KEY,
+      usn VARCHAR(50) UNIQUE,
+      department VARCHAR(100),
+      cgpa DECIMAL(3,2),
+      phone VARCHAR(15),
+      FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+    
+    CREATE TABLE IF NOT EXISTS companies (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      name VARCHAR(100),
+      role_offered VARCHAR(100),
+      package_offered VARCHAR(20),
+      eligibility_cgpa DECIMAL(3,2),
+      location VARCHAR(100),
+      status ENUM('active','closed') DEFAULT 'active'
+    );
+    
+    CREATE TABLE IF NOT EXISTS applications (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      student_id INT,
+      company_id INT,
+      status ENUM('Applied','In Progress','Placed','Rejected') DEFAULT 'Applied',
+      applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE
+    );
+    
+    CREATE TABLE IF NOT EXISTS placement_rounds (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      student_id INT,
+      company_id INT,
+      round1 VARCHAR(50) DEFAULT 'Pending',
+      round2 VARCHAR(50) DEFAULT 'Pending',
+      round3 VARCHAR(50) DEFAULT 'Pending',
+      hr VARCHAR(50) DEFAULT 'Pending',
+      final_status ENUM('Pending','Cleared','Rejected') DEFAULT 'Pending',
+      FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE
+    );
+    
+    INSERT INTO student_details (student_id)
+    SELECT u.id FROM users u 
+    WHERE u.role = 'student' 
+    AND NOT EXISTS (SELECT 1 FROM student_details sd WHERE sd.student_id = u.id);
+    
+    SELECT 'All fixed! Tables created.' AS result;
+
+Then click Execute ⚡
+
+================================================================================
+                        AFTER FIXING DATABASE
+================================================================================
+
+1. RESTART SERVERS:
+   .\start-servers.ps1
+
+2. WAIT 15 SECONDS
+
+3. TEST SIGNUP:
+   http://localhost:5173/signup
+
+4. CREATE ACCOUNT - should work now!
+
+================================================================================
+                        VERIFY IT WORKED
+================================================================================
+
+In MySQL Workbench, run these to verify:
+
+    USE DBMS;
+    SHOW TABLES;
+
+Should show 5 tables:
+- applications
+- companies  
+- placement_rounds
+- student_details
+- users
+
+Then check if student_details exists:
+
+    SELECT * FROM student_details;
+
+Should show student entries.
+
+================================================================================
+                            ALL DONE!
+================================================================================
+
+Your database is now properly set up!
+Signup will work!
+Beautiful new UI is ready!
+
+Just restart servers and test.
+
+================================================================================

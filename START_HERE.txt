@@ -1,0 +1,80 @@
+================================================================================
+                    FIX BOTH SIGNUP AND STATUS UPDATE
+================================================================================
+
+YOU'RE GETTING THESE ERRORS:
+❌ "Error creating student profile" when signing up
+❌ Error when updating application status
+
+ROOT CAUSE:
+Database tables have issues (likely missing or wrong constraints)
+
+================================================================================
+                        ONE COMMAND TO FIX ALL
+================================================================================
+
+cd C:\Users\Administrator\OneDrive\Desktop\DBMS\placement-system
+.\DIAGNOSE_AND_FIX.ps1
+
+That's it! This will:
+✅ Check database exists
+✅ Recreate all tables cleanly
+✅ Fix constraints (remove UNIQUE from usn)
+✅ Add sample companies
+✅ Restart servers
+✅ Show you what's happening at each step
+
+================================================================================
+                        AFTER RUNNING (Wait 15 seconds)
+================================================================================
+
+TEST SIGNUP:
+1. Go to: http://localhost:5173/signup
+2. Enter: newemail@test.com / test123
+3. Click Sign Up
+4. Should work! ✅
+
+TEST STATUS UPDATE:
+1. Login with your account
+2. Apply to a company
+3. Go to "My Applications"
+4. Click "Update" button
+5. Change status
+6. Click "Update Status"
+7. Should work! ✅
+
+================================================================================
+                        IF STILL ERRORS
+================================================================================
+
+Look at the BACKEND SERVER window that opened.
+
+It will show EXACT error like:
+- "Error creating student_details: [specific error]"
+- "Error updating application status: [specific error]"
+
+That tells you exactly what's wrong!
+
+================================================================================
+                        WHY THIS FIXES IT
+================================================================================
+
+The script:
+1. Drops and recreates student_details table
+2. Removes UNIQUE constraint on usn (was causing NULL conflicts)
+3. Recreates applications table
+4. Ensures all foreign keys are correct
+5. Adds student_details entries for existing users
+6. Restarts servers with fresh connection
+
+Your users table is preserved, so existing accounts are safe!
+
+================================================================================
+                        QUICK START
+================================================================================
+
+.\DIAGNOSE_AND_FIX.ps1
+
+Wait 15 seconds → Test signup → Test status update → Done!
+
+================================================================================

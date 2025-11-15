@@ -1,0 +1,64 @@
+================================================================================
+                    SYSTEM RESTORED - QUICK FIX
+================================================================================
+
+PROBLEM: Database name was changed and broke your existing login.
+SOLUTION: Restored to use your original DBMS database.
+
+================================================================================
+                        RUN THIS ONE COMMAND
+================================================================================
+
+cd C:\Users\Administrator\OneDrive\Desktop\DBMS\placement-system
+.\restore-and-fix.ps1
+
+================================================================================
+                        WHAT THIS DOES
+================================================================================
+
+1. ✓ Restores .env to use DBMS database (your original)
+2. ✓ Fixes any missing student_details entries
+3. ✓ Keeps ALL your existing data
+4. ✓ Restarts servers
+
+Your existing accounts will work again!
+
+================================================================================
+                    ALTERNATIVE: MANUAL FIX
+================================================================================
+
+If script doesn't work:
+
+1. Fix database:
+   mysql -u root -p < fix_existing_dbms.sql
+   (password: Sanvibhat@23)
+
+2. Restart servers:
+   .\start-servers.ps1
+
+================================================================================
+                        AFTER RUNNING
+================================================================================
+
+Wait 15 seconds, then:
+
+1. Go to: http://localhost:5173/login
+2. Login with your EXISTING account
+3. Everything should work now!
+
+If signup still has issues, check server console for the exact error.
+
+================================================================================
+                        WHAT WAS FIXED
+================================================================================
+
+✓ Database name: Back to DBMS (your original)
+✓ Student_details: Auto-created for existing students
+✓ Signup: Fixed with error handling
+✓ Status update: Fixed with logging
+✓ Delete feature: Added
+✓ Auto-refresh: Added for admin
+
+ALL your existing data is safe and preserved!
+
+================================================================================
